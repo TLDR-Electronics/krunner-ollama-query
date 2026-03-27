@@ -1,16 +1,16 @@
 {
     "KPlugin": {
-        "Name": "Translator",
-        "Description": "Translates into any language",
+        "Name": "Ollama Query",
+        "Description": "ask a question to Ollama by ending the query with `?`",
         "Icon": "applications-education-language",
         "Authors": [
             {
-                "Name": "David Baum",
-                "Email": "david.baum@naraesk.eu"
+                "Name": "D Wood",
+                "Email": ""
             }
         ],
         "License": "GPL",
-        "Version": "2.0.0",
+        "Version": "0.0.1",
         "EnabledByDefault": true
     },
     "X-Plasma-AdvertiseSingleRunnerQueryMode": true,

@@ -30,6 +30,11 @@
 #include <QClipboard>
 #include <KConfig>
 #include <KConfigGroup>
+#include <QNetworkAccessManager>
+#include <QNetworkRequest>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QUrl>
 
 K_PLUGIN_CLASS_WITH_JSON(Translator, "plasma-runner-translator.json")
 
@@ -46,12 +51,62 @@ Translator::Translator(QObject *parent, const KPluginMetaData &metaData)
                                      i18n("Translates the word(s) :q: into target language")));
     addSyntax(KRunner::RunnerSyntax(QString::fromLatin1("%1:q:").arg(i18n("<source language>-<target language>")),
                                      i18n("Translates the word(s) :q: from the source into target language")));
+    addSyntax(KRunner::RunnerSyntax(QString::fromLatin1("%1:q:").arg(i18n("?")),
+                                     i18n("Ask ollama a question (e.g. 'what is the capital of France?')")));
     languages.initialize();
     parser.setRepository(&languages);
 }
 
 void Translator::match(KRunner::RunnerContext &context) {
     const QString term = context.query();
+
+    if (term.endsWith(QStringLiteral("?"))) {
+        QString queryText = term.mid(0, term.length() - 1).trimmed();
+        if (queryText.isEmpty()) return;
+        if (!context.isValid()) return;
+
+        QJsonObject json;
+        json.insert(QStringLiteral("model"), QStringLiteral("gemma3:270m"));
+        json.insert(QStringLiteral("prompt"), queryText);
+        json.insert(QStringLiteral("stream"), false);
+        QJsonDocument doc(json);
+
+        QNetworkAccessManager *manager = new QNetworkAccessManager(this);
+        QNetworkRequest request;
+        request.setUrl(QUrl(QStringLiteral("http://localhost:11434/api/generate")));
+        request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+
+        QEventLoop loop;
+        QNetworkReply *reply = manager->post(request, doc.toJson(QJsonDocument::Compact));
+        QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+        loop.exec();
+
+        QString response = QString::fromUtf8(reply->readAll());
+        reply->deleteLater();
+        manager->deleteLater();
+
+        QString result;
+        QJsonObject responseJson = QJsonDocument::fromJson(response.toUtf8()).object();
+        result = responseJson.value(QStringLiteral("response")).toString();
+
+        if (result.isEmpty()) {
+            QString fullResponse;
+            QStringList lines = response.split(QStringLiteral("\n"), Qt::SkipEmptyParts);
+            for (const QString &line : lines) {
+                QJsonObject lineJson = QJsonDocument::fromJson(line.toUtf8()).object();
+                fullResponse += lineJson.value(QStringLiteral("response")).toString();
+            }
+            result = fullResponse;
+        }
+
+        KRunner::QueryMatch match(this);
+        match.setText(result);
+        match.setRelevance(1.0);
+        match.setActions(actions);
+        context.addMatch(match);
+        return;
+    }
+
     TranslationQuery * query = parser.parse(term);
     query->updateSourceLanguage(defaultLanguage, alternativeDefaultLanguage);
     if(!query->isValid()) return;

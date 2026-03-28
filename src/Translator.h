@@ -21,7 +21,6 @@
 
 #include <KRunner/AbstractRunner>
 #include <KRunner/Action>
-#include "src/translationEngines/api/CommandLineEngine.h"
 #include "src/language/LanguageRepository.h"
 #include "Parser.h"
 
@@ -38,18 +37,7 @@ public:
 
 private:
     QList<KRunner::Action> actions;
-    SupportedLanguage defaultLanguage;
-    SupportedLanguage alternativeDefaultLanguage;
-    QString m_baiduAPPID;
-    QString m_baiduAPIKey;
-    QString m_youdaoAPPID;
-    QString m_youdaoAppSec;
-    QString m_deeplAPIKey;
-    bool m_baiduEnable;
-    bool m_youdaoEnable;
-    bool m_deeplEnable;
     QString m_ollamaModel;
-    QList<CommandLineEngine*> engines;
     LanguageRepository languages;
     Parser parser;
 };

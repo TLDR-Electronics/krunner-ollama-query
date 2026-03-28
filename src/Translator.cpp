@@ -18,15 +18,11 @@
 
 #include "Translator.h"
 #include "config/config_keys.h"
-#include "translationEngines/impl/GoogleTranslate.h"
-#include "translationEngines/impl/baidu.h"
-#include "translationEngines/impl/youdao.h"
-#include "translationEngines/impl/Bing.h"
-#include "translationEngines/impl/deepl.h"
 #include "Parser.h"
 #include <src/TranslateShellProcess.h>
 #include <KLocalizedString>
 #include <QGuiApplication>
+#include <QtNetwork/QNetworkReply>
 #include <QClipboard>
 #include <KConfig>
 #include <KConfigGroup>
@@ -102,36 +98,6 @@ void Translator::match(KRunner::RunnerContext &context) {
         context.addMatch(match);
         return;
     }
-
-    TranslationQuery * query = parser.parse(term);
-    query->updateSourceLanguage(defaultLanguage, alternativeDefaultLanguage);
-    if(!query->isValid()) return;
-    if (!context.isValid()) return;
-
-    if (m_baiduEnable) {
-        QEventLoop baiduLoop;
-        Baidu baidu(this, context, query, m_baiduAPPID, m_baiduAPIKey);
-        connect(&baidu, SIGNAL(finished()), &baiduLoop, SLOT(quit()));
-        baiduLoop.exec();
-    }
-    if (m_youdaoEnable) {
-        QEventLoop youdaoLoop;
-        Youdao youdao(this, context, query, m_youdaoAPPID, m_youdaoAppSec);
-        connect(&youdao, SIGNAL(finished()), &youdaoLoop, SLOT(quit()));
-        youdaoLoop.exec();
-    }
-    if (m_deeplEnable) {
-        QEventLoop deeplLoop;
-        Deepl deepl(this, context, query, m_deeplAPIKey);
-        connect(&deepl, SIGNAL(finished()), &deeplLoop, SLOT(quit()));
-        deeplLoop.exec();
-    }
-    for (auto engine : engines) {
-        KRunner::QueryMatch match = engine->translate(query);
-        match.setActions(actions);
-        context.addMatch(match);
-    }
-    delete query;
 }
 
 void Translator::run(const KRunner::RunnerContext &context, const KRunner::QueryMatch &match) {
@@ -144,40 +110,13 @@ void Translator::run(const KRunner::RunnerContext &context, const KRunner::Query
 }
 
 void Translator::reloadConfiguration() {
-    qDeleteAll(engines);
-    engines.clear();
     auto grp = config();
-    QString defaultLanguageAbbreviation = grp.readEntry(CONFIG_PRIMARY, QStringLiteral("en"));
-    QString alternativeDefaultLanguageAbbreviation = grp.readEntry(CONFIG_SECONDARY, QStringLiteral("es"));
-    defaultLanguage = languages.getSupportedLanguage(defaultLanguageAbbreviation);
-    alternativeDefaultLanguage = languages.getSupportedLanguage(alternativeDefaultLanguageAbbreviation);
-    m_baiduAPPID = grp.readEntry(CONFIG_BAIDU_APPID, QStringLiteral(""));
-    m_baiduAPIKey = grp.readEntry(CONFIG_BAIDU_APIKEY, QStringLiteral(""));
-    m_youdaoAPPID = grp.readEntry(CONFIG_YOUDAO_APPID, QStringLiteral(""));
-    m_youdaoAppSec = grp.readEntry(CONFIG_YOUDAO_APPSEC, QStringLiteral(""));
-    m_deeplAPIKey = grp.readEntry(CONFIG_DEEPL_APIKEY, QStringLiteral(""));
-    m_baiduEnable = grp.readEntry(CONFIG_BAIDU_ENABLE, false);
-    m_youdaoEnable = grp.readEntry(CONFIG_YOUDAO_ENABLE, false);
-    m_deeplEnable = grp.readEntry(CONFIG_DEEPL_ENABLE, false);
+
     m_ollamaModel = grp.readEntry(CONFIG_OLLAMA_MODEL, QStringLiteral("gemma3:1b"));
 
-    const bool googleEnable = grp.readEntry(CONFIG_GOOGLE_ENABLE, true);
-    if (googleEnable) {
-        CommandLineEngine *googleTranslate = new GoogleTranslate(this);
-        engines.push_front(googleTranslate);
-    }
-
-    const bool bingEnable = grp.readEntry(CONFIG_BING_ENABLE, false);
-    if (bingEnable) {
-        CommandLineEngine *bingTranslate = new Bing(this);
-        engines.push_front(bingTranslate);
-    }
 }
 
 Translator::~Translator() {
-    for(auto engine : engines) {
-        delete engine;
-    }
 }
 
 #include "Translator.moc"

@@ -17,11 +17,9 @@
  *****************************************************************************/
 
 #include "translator_config.h"
-#include "src/language/Language.h"
 #include <KSharedConfig>
 #include <KConfigGroup>
 #include <KPluginFactory>
-#include <KRunner/AbstractRunner>
 #include <QtDebug>
 #include <QtWidgets/QGridLayout>
 #include <QNetworkAccessManager>
@@ -48,9 +46,7 @@ TranslatorConfig::TranslatorConfig(QObject *parent, const KPluginMetaData &metaD
 
     fetchOllamaModels();
 
-    connect(m_ui->primaryLanguage, &QComboBox::currentTextChanged, this, [this]() { setNeedsSave(true); });
-
-    fetchOllamaModels();
+    connect(m_ui->ollamaModels, &QComboBox::currentTextChanged, this, [this]() { setNeedsSave(true); });
 }
 
 void TranslatorConfig::fetchOllamaModels() {
@@ -75,11 +71,11 @@ void TranslatorConfig::fetchOllamaModels() {
                 modelNames.append(QStringLiteral("gemma3:1b"));
             }
 
-            m_ui->primaryLanguage->clear();
-            m_ui->primaryLanguage->addItems(modelNames);
+            m_ui->ollamaModels->clear();
+            m_ui->ollamaModels->addItems(modelNames);
         } else {
-            m_ui->primaryLanguage->clear();
-            m_ui->primaryLanguage->addItem(QStringLiteral("gemma3:1b"));
+            m_ui->ollamaModels->clear();
+            m_ui->ollamaModels->addItem(QStringLiteral("gemma3:1b"));
         }
         reply->deleteLater();
         manager->deleteLater();
@@ -94,11 +90,11 @@ void TranslatorConfig::load() {
     grp = KConfigGroup(&grp, QStringLiteral("krunner_translator"));
     
     QString savedModel = grp.readEntry(CONFIG_OLLAMA_MODEL, QStringLiteral("gemma3:270m"));
-    int modelIndex = m_ui->primaryLanguage->findText(savedModel);
+    int modelIndex = m_ui->ollamaModels->findText(savedModel);
     if (modelIndex >= 0) {
-        m_ui->primaryLanguage->setCurrentIndex(modelIndex);
-    } else if (m_ui->primaryLanguage->count() > 0) {
-        m_ui->primaryLanguage->setCurrentIndex(0);
+        m_ui->ollamaModels->setCurrentIndex(modelIndex);
+    } else if (m_ui->ollamaModels->count() > 0) {
+        m_ui->ollamaModels->setCurrentIndex(0);
     }
 }
 
@@ -109,7 +105,7 @@ void TranslatorConfig::save() {
     KConfigGroup grp = cfg->group(QStringLiteral("Runners"));
     grp = KConfigGroup(&grp, QStringLiteral("krunner_translator"));
     
-    grp.writeEntry(CONFIG_OLLAMA_MODEL, m_ui->primaryLanguage->currentText());
+    grp.writeEntry(CONFIG_OLLAMA_MODEL, m_ui->ollamaModels->currentText());
 }
 
 void TranslatorConfig::warningHandler() {

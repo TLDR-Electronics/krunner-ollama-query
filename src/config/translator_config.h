@@ -22,7 +22,6 @@
 #include "config_keys.h"
 #include "ui_translator_config.h"
 #include <KCModule>
-#include <src/language/LanguageRepository.h>
 
 class OllamaConfigForm : public QWidget, public Ui::TranslatorConfigUi {
 Q_OBJECT

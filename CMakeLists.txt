@@ -19,16 +19,10 @@ include(KDECompilerSettings NO_POLICY_SCOPE)
 enable_testing(true)
 
 set(krunner_translator_SRCS
-        src/Translator.cpp
-        src/TranslateShellProcess.cpp
-        src/language/LanguageRepository.cpp
-        src/language/Language.cpp
-        src/TranslationQuery.cpp)
+        src/Translator.cpp)
 
 set(kcm_krunner_translator_SRCS
-        src/config/translator_config.cpp
-        src/language/Language.cpp
-        src/language/LanguageRepository.cpp)
+        src/config/translator_config.cpp)
 
 ki18n_wrap_ui(kcm_krunner_translator_SRCS src/config/translator_config.ui)
 
@@ -57,13 +51,7 @@ target_link_libraries(kcm_krunner_translator
 
 # Testing
 
-set(test_dependencies
-        src/TranslateShellProcess.cpp
-        src/TranslationQuery.cpp
-        src/language/LanguageRepository.cpp
-        src/language/Language.cpp
-        )
-add_executable(ollama_test test/OllamaTest.cpp ${test_dependencies})
+add_executable(ollama_test test/OllamaTest.cpp)
 add_test(NAME ollama_test COMMAND ollama_test)
 
 target_link_libraries(ollama_test PRIVATE Qt6::Test Qt6::Network)

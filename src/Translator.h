@@ -21,7 +21,6 @@
 
 #include <KRunner/AbstractRunner>
 #include <KRunner/Action>
-#include "src/language/LanguageRepository.h"
 
 class Translator : public KRunner::AbstractRunner
 {

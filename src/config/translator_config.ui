@@ -25,7 +25,7 @@
       </widget>
      </item>
      <item>
-      <widget class="QComboBox" name="primaryLanguage">
+      <widget class="QComboBox" name="ollamaModels">
        <property name="toolTip">
         <string>Will be used if no source language is specified.</string>
        </property>

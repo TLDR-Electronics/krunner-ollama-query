@@ -29,7 +29,6 @@
 #include <QNetworkRequest>
 #include <QtNetwork/QNetworkReply>
 #include <QUrl>
-#include <src/TranslateShellProcess.h>
 
 K_PLUGIN_CLASS_WITH_JSON(Translator, "plasma-runner-translator.json")
 
@@ -38,11 +37,7 @@ Translator::Translator(QObject *parent, const KPluginMetaData &metaData): KRunne
                          QStringLiteral("edit-copy"),
                          QStringLiteral("Copy to Clipboard"));
 
-    KRunner::Action play(QStringLiteral("play"),
-                         QStringLiteral("media-playback-start"),
-                         QStringLiteral("Play audio"));
-
-    actions = {copy, play};
+    actions = {copy};
 
     addSyntax(KRunner::RunnerSyntax(QString::fromLatin1("%1:q:").arg(i18n("?")),
                                      i18n("Ask ollama a question (e.g. 'what is the capital of France?')")));
@@ -102,10 +97,6 @@ void Translator::match(KRunner::RunnerContext &context) {
 void Translator::run(const KRunner::RunnerContext &context, const KRunner::QueryMatch &match) {
     Q_UNUSED(context);
     QGuiApplication::clipboard()->setText(match.text());
-    if (match.selectedAction() && match.selectedAction().id() == QLatin1String("play")) {
-        TranslateShellProcess process;
-        process.play(match.text());
-    }
 }
 
 void Translator::reloadConfiguration() {

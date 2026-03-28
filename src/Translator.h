@@ -48,6 +48,7 @@ private:
     bool m_baiduEnable;
     bool m_youdaoEnable;
     bool m_deeplEnable;
+    QString m_ollamaModel;
     QList<CommandLineEngine*> engines;
     LanguageRepository languages;
     Parser parser;

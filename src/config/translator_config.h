@@ -44,6 +44,7 @@ public Q_SLOTS:
     void load() override;
 
     void warningHandler();
+    void fetchOllamaModels();
 
 private:
     TranslatorConfigForm *m_ui;

@@ -13,5 +13,6 @@ static const char CONFIG_DEEPL_APIKEY[] = "deeplAPIKey";
 static const char CONFIG_DEEPL_ENABLE[] = "deeplEnable";
 static const char CONFIG_GOOGLE_ENABLE[] = "googleEnable";
 static const char CONFIG_BING_ENABLE[] = "bingEnable";
+static const char CONFIG_OLLAMA_MODEL[] = "ollamaModel";
 
 #endif

@@ -47,10 +47,6 @@ Translator::Translator(QObject *parent, const KPluginMetaData &metaData)
                          QStringLiteral("media-playback-start"),
                          QStringLiteral("Play audio"));
     actions = {copy, play};
-    addSyntax(KRunner::RunnerSyntax(QString::fromLatin1("%1:q:").arg(i18n("<language code>")),
-                                     i18n("Translates the word(s) :q: into target language")));
-    addSyntax(KRunner::RunnerSyntax(QString::fromLatin1("%1:q:").arg(i18n("<source language>-<target language>")),
-                                     i18n("Translates the word(s) :q: from the source into target language")));
     addSyntax(KRunner::RunnerSyntax(QString::fromLatin1("%1:q:").arg(i18n("?")),
                                      i18n("Ask ollama a question (e.g. 'what is the capital of France?')")));
     languages.initialize();
@@ -66,7 +62,7 @@ void Translator::match(KRunner::RunnerContext &context) {
         if (!context.isValid()) return;
 
         QJsonObject json;
-        json.insert(QStringLiteral("model"), QStringLiteral("gemma3:270m"));
+        json.insert(QStringLiteral("model"), m_ollamaModel);
         json.insert(QStringLiteral("prompt"), queryText);
         json.insert(QStringLiteral("stream"), false);
         QJsonDocument doc(json);
@@ -163,6 +159,7 @@ void Translator::reloadConfiguration() {
     m_baiduEnable = grp.readEntry(CONFIG_BAIDU_ENABLE, false);
     m_youdaoEnable = grp.readEntry(CONFIG_YOUDAO_ENABLE, false);
     m_deeplEnable = grp.readEntry(CONFIG_DEEPL_ENABLE, false);
+    m_ollamaModel = grp.readEntry(CONFIG_OLLAMA_MODEL, QStringLiteral("gemma3:1b"));
 
     const bool googleEnable = grp.readEntry(CONFIG_GOOGLE_ENABLE, true);
     if (googleEnable) {

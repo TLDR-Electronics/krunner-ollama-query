@@ -2,11 +2,11 @@
     "KPlugin": {
         "Name": "Ollama Query",
         "Description": "ask a question to Ollama by ending the query with `?`",
-        "Icon": "applications-education-language",
+        "Icon": "applications-education-science",
         "Authors": [
             {
-                "Name": "D Wood",
-                "Email": ""
+                "Name": "Daniel Wood",
+                "Email": "aardwolfdigital@gmail.com"
             }
         ],
         "License": "GPL",

@@ -5,6 +5,13 @@
 This is a plugin for Plasma 6 KRunner. It's a wrapper for Ollama, intended to run local models from the application launcher.
 This is mainly intended for simple queries that should return single-line answers.
 
+## Usage
+
+Syntax: `<query>?`
+The question mark `?` initates the call to ollama
+
+Example `What is 2+2?`
+
 ## Building from source
 
 1. Clone this repo, `cd` into it, and run `./install.sh`
@@ -42,11 +49,4 @@ cmake extra-cmake-modules cmake(Qt6Core) cmake(Qt6Gui) cmake(Qt6Widgets) cmake(Q
 
 ## Configuration
 The configuration can be found in the system settings under the Plasma Search plugin settings.
-Here you can choose from the list of installed models.
-
-## Usage
-
-Syntax: `<query><?>`
-The question mark `?` initates the call to ollama
-
-Example `What is 2+2?`
+Here you can choose from the list of installed models, and what address / port to point to.

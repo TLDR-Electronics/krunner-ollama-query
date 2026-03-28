@@ -1,5 +1,6 @@
 /******************************************************************************
  *  Copyright (C) 2013 – 2018 by David Baum <david.baum@naraesk.eu>           *
+ *  Copyright (C) 2026 by Daniel Wood <aardwolfdigital@gmail.com>             *
  *                                                                            *
  *  This library is free software; you can redistribute it and/or modify      *
  *  it under the terms of the GNU Lesser General Public License as published  *
@@ -16,25 +17,25 @@
  *  If not, see <http://www.gnu.org/licenses/>.                               *
  *****************************************************************************/
 
-#ifndef TRANSLATORCONFIG_H
-#define TRANSLATORCONFIG_H
+#ifndef OLLAMACONFIG_H
+#define OLLAMACONFIG_H
 
 #include "config_keys.h"
-#include "ui_translator_config.h"
+#include "ui_ollama_config.h"
 #include <KCModule>
 
-class OllamaConfigForm : public QWidget, public Ui::TranslatorConfigUi {
+class OllamaConfigForm : public QWidget, public Ui::OllamaConfigUi {
 Q_OBJECT
 
 public:
     explicit OllamaConfigForm(QWidget *parent);
 };
 
-class TranslatorConfig : public KCModule {
+class OllamaConfig : public KCModule {
 Q_OBJECT
 
 public:
-    explicit TranslatorConfig(QObject *parent, const KPluginMetaData &metaData);
+    explicit OllamaConfig(QObject *parent, const KPluginMetaData &metaData);
 
 public Q_SLOTS:
 

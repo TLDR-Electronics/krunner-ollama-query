@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(RunnerTranslator)
+project(RunnerOllama)
 
 find_package(ECM 6.0.0 REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
@@ -18,28 +18,28 @@ include(KDECompilerSettings NO_POLICY_SCOPE)
 
 enable_testing(true)
 
-set(krunner_translator_SRCS
-        src/Translator.cpp)
+set(krunner_ollama_SRCS
+        src/Ollama.cpp)
 
-set(kcm_krunner_translator_SRCS
-        src/config/translator_config.cpp)
+set(kcm_krunner_ollama_SRCS
+        src/config/ollama_config.cpp)
 
-ki18n_wrap_ui(kcm_krunner_translator_SRCS src/config/translator_config.ui)
+ki18n_wrap_ui(kcm_krunner_ollama_SRCS src/config/ollama_config.ui)
 
-kcoreaddons_add_plugin(krunner_translator
-        SOURCES ${krunner_translator_SRCS}
+kcoreaddons_add_plugin(krunner_ollama
+        SOURCES ${krunner_ollama_SRCS}
         INSTALL_NAMESPACE "kf6/krunner")
-target_link_libraries(krunner_translator
+target_link_libraries(krunner_ollama
         KF6::Runner
         KF6::I18n
         KF6::ConfigWidgets
         Qt6::Widgets
         Qt6::Network)
 
-kcoreaddons_add_plugin(kcm_krunner_translator
-        SOURCES ${kcm_krunner_translator_SRCS}
+kcoreaddons_add_plugin(kcm_krunner_ollama
+        SOURCES ${kcm_krunner_ollama_SRCS}
         INSTALL_NAMESPACE "kf6/krunner/kcms")
-target_link_libraries(kcm_krunner_translator
+target_link_libraries(kcm_krunner_ollama
         Qt6::Core
         Qt6::Gui
         KF6::CoreAddons

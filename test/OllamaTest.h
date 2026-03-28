@@ -1,5 +1,6 @@
 /******************************************************************************
  *  Copyright (C) 2013 – 2020 by David Baum <david.baum@naraesk.eu>           *
+ *  Copyright (C) 2026 by Daniel Wood <aardwolfdigital@gmail.com>             *
  *                                                                            *
  *  This library is free software; you can redistribute it and/or modify      *
  *  it under the terms of the GNU Lesser General Public License as published  *
@@ -16,8 +17,8 @@
  *  If not, see <http://www.gnu.org/licenses/>.                               *
  *****************************************************************************/
 
-#ifndef RUNNERTRANSLATOR_OLLAMATEST_H
-#define RUNNERTRANSLATOR_OLLAMATEST_H
+#ifndef OLLAMATEST_H
+#define OLLAMATEST_H
 
 #include <QtTest/QtTest>
 #include <QtCore/QObject>
@@ -37,4 +38,4 @@ private Q_SLOTS:
 
 };
 
-#endif //RUNNERTRANSLATOR_OLLAMATEST_H
+#endif //OLLAMATEST_H

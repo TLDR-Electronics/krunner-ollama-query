@@ -1,5 +1,6 @@
 /******************************************************************************
  *  Copyright (C) 2013 – 2018 by David Baum <david.baum@naraesk.eu>           *
+ *  Copyright (C) 2026 by Daniel Wood <aardwolfdigital@gmail.com>             *
  *                                                                            *
  *  This library is free software; you can redistribute it and/or modify      *
  *  it under the terms of the GNU Lesser General Public License as published  *
@@ -16,7 +17,7 @@
  *  If not, see <http://www.gnu.org/licenses/>.                               *
  *****************************************************************************/
 
-#include "translator_config.h"
+#include "ollama_config.h"
 #include <KSharedConfig>
 #include <KConfigGroup>
 #include <KPluginFactory>
@@ -30,13 +31,13 @@
 #include <QJsonArray>
 #include <QUrl>
 
-K_PLUGIN_CLASS_WITH_JSON(TranslatorConfig, "kcm_krunner_translator.json")
+K_PLUGIN_CLASS_WITH_JSON(OllamaConfig, "kcm_krunner_ollama.json")
 
 OllamaConfigForm::OllamaConfigForm(QWidget *parent) : QWidget(parent) {
     setupUi(this);
 }
 
-TranslatorConfig::TranslatorConfig(QObject *parent, const KPluginMetaData &metaData) :
+OllamaConfig::OllamaConfig(QObject *parent, const KPluginMetaData &metaData) :
         KCModule(parent, metaData) {
     m_ui = new OllamaConfigForm(widget());
     QGridLayout *layout = new QGridLayout(widget());
@@ -49,7 +50,7 @@ TranslatorConfig::TranslatorConfig(QObject *parent, const KPluginMetaData &metaD
     connect(m_ui->ollamaModels, &QComboBox::currentTextChanged, this, [this]() { setNeedsSave(true); });
 }
 
-void TranslatorConfig::fetchOllamaModels() {
+void OllamaConfig::fetchOllamaModels() {
     QNetworkAccessManager *manager = new QNetworkAccessManager(this);
     QNetworkRequest request;
     request.setUrl(QUrl(QStringLiteral("http://localhost:11434/api/tags")));
@@ -82,12 +83,12 @@ void TranslatorConfig::fetchOllamaModels() {
     });
 }
 
-void TranslatorConfig::load() {
+void OllamaConfig::load() {
     KCModule::load();
 
     KSharedConfig::Ptr cfg = KSharedConfig::openConfig(QStringLiteral("krunnerrc"));
     KConfigGroup grp = cfg->group(QStringLiteral("Runners"));
-    grp = KConfigGroup(&grp, QStringLiteral("krunner_translator"));
+    grp = KConfigGroup(&grp, QStringLiteral("krunner_ollama"));
     
     QString savedModel = grp.readEntry(CONFIG_OLLAMA_MODEL, QStringLiteral("gemma3:270m"));
     int modelIndex = m_ui->ollamaModels->findText(savedModel);
@@ -98,18 +99,18 @@ void TranslatorConfig::load() {
     }
 }
 
-void TranslatorConfig::save() {
+void OllamaConfig::save() {
     KCModule::save();
 
     KSharedConfig::Ptr cfg = KSharedConfig::openConfig(QStringLiteral("krunnerrc"));
     KConfigGroup grp = cfg->group(QStringLiteral("Runners"));
-    grp = KConfigGroup(&grp, QStringLiteral("krunner_translator"));
+    grp = KConfigGroup(&grp, QStringLiteral("krunner_ollama"));
     
     grp.writeEntry(CONFIG_OLLAMA_MODEL, m_ui->ollamaModels->currentText());
 }
 
-void TranslatorConfig::warningHandler() {
+void OllamaConfig::warningHandler() {
 
 }
 
-#include "translator_config.moc"
+#include "ollama_config.moc"

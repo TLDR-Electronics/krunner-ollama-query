@@ -3,7 +3,6 @@
 set -e
 
 shared_deps="
-translate-shell
 make
 cmake
 extra-cmake-modules

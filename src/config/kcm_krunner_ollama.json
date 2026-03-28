@@ -4,5 +4,5 @@
         "Description": "Configure Ollama Query runner",
         "Icon": "applications-education-language"
     },
-    "X-KDE-ParentComponents": ["krunner_translator"]
+    "X-KDE-ParentComponents": ["krunner_ollama"]
 }

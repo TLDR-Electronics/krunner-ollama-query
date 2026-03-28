@@ -1,5 +1,6 @@
 /******************************************************************************
  *  Copyright (C) 2013 – 2018 by David Baum <david.baum@naraesk.eu>           *
+ *  Copyright (C) 2026 by Daniel Wood <aardwolfdigital@gmail.com>             *
  *                                                                            *
  *  This library is free software; you can redistribute it and/or modify      *
  *  it under the terms of the GNU Lesser General Public License as published  *
@@ -17,7 +18,7 @@
  *****************************************************************************/
 
 #include "config/config_keys.h"
-#include "Translator.h"
+#include "Ollama.h"
 #include <KConfig>
 #include <KConfigGroup>
 #include <KLocalizedString>
@@ -30,9 +31,9 @@
 #include <QtNetwork/QNetworkReply>
 #include <QUrl>
 
-K_PLUGIN_CLASS_WITH_JSON(Translator, "plasma-runner-translator.json")
+K_PLUGIN_CLASS_WITH_JSON(Ollama, "plasma-runner-ollama.json")
 
-Translator::Translator(QObject *parent, const KPluginMetaData &metaData): KRunner::AbstractRunner(parent, metaData) {
+Ollama::Ollama(QObject *parent, const KPluginMetaData &metaData): KRunner::AbstractRunner(parent, metaData) {
     KRunner::Action copy(QStringLiteral("copy"),
                          QStringLiteral("edit-copy"),
                          QStringLiteral("Copy to Clipboard"));
@@ -43,7 +44,7 @@ Translator::Translator(QObject *parent, const KPluginMetaData &metaData): KRunne
                                      i18n("Ask ollama a question (e.g. 'what is the capital of France?')")));
 }
 
-void Translator::match(KRunner::RunnerContext &context) {
+void Ollama::match(KRunner::RunnerContext &context) {
     const QString term = context.query();
 
     if (term.endsWith(QStringLiteral("?"))) {
@@ -94,19 +95,19 @@ void Translator::match(KRunner::RunnerContext &context) {
     }
 }
 
-void Translator::run(const KRunner::RunnerContext &context, const KRunner::QueryMatch &match) {
+void Ollama::run(const KRunner::RunnerContext &context, const KRunner::QueryMatch &match) {
     Q_UNUSED(context);
     QGuiApplication::clipboard()->setText(match.text());
 }
 
-void Translator::reloadConfiguration() {
+void Ollama::reloadConfiguration() {
     auto grp = config();
 
     m_ollamaModel = grp.readEntry(CONFIG_OLLAMA_MODEL, QStringLiteral("gemma3:1b"));
 
 }
 
-Translator::~Translator() {
+Ollama::~Ollama() {
 }
 
-#include "Translator.moc"
+#include "Ollama.moc"

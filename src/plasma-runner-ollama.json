@@ -14,5 +14,5 @@
         "EnabledByDefault": true
     },
     "X-Plasma-AdvertiseSingleRunnerQueryMode": true,
-    "X-KDE-ConfigModule": "kf6/krunner/kcms/kcm_krunner_translator"
+    "X-KDE-ConfigModule": "kf6/krunner/kcms/kcm_krunner_ollama"
 }

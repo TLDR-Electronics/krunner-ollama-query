@@ -1,5 +1,6 @@
 /******************************************************************************
  *  Copyright (C) 2013 – 2018 by David Baum <david.baum@naraesk.eu>           *
+ *  Copyright (C) 2026 by Daniel Wood <aardwolfdigital@gmail.com>             *
  *                                                                            *
  *  This library is free software; you can redistribute it and/or modify      *
  *  it under the terms of the GNU Lesser General Public License as published  *
@@ -16,19 +17,19 @@
  *  If not, see <http://www.gnu.org/licenses/>.                               *
  *****************************************************************************/
 
-#ifndef TRANSLATOR_H
-#define TRANSLATOR_H
+#ifndef OLLAMA_H
+#define OLLAMA_H
 
 #include <KRunner/AbstractRunner>
 #include <KRunner/Action>
 
-class Translator : public KRunner::AbstractRunner
+class Ollama : public KRunner::AbstractRunner
 {
     Q_OBJECT
 
 public:
-    Translator(QObject *parent, const KPluginMetaData &metaData);
-    ~Translator() override;
+    Ollama(QObject *parent, const KPluginMetaData &metaData);
+    ~Ollama() override;
     void match(KRunner::RunnerContext &) override;
     void run(const KRunner::RunnerContext &, const KRunner::QueryMatch &) override;
     void reloadConfiguration() override;

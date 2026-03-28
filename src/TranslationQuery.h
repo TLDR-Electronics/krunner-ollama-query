@@ -9,7 +9,7 @@
 
 #include <src/language/SupportedLanguages.h>
 #include <QtCore/QString>
-#include <src/language/Language.h>
+//#include <src/language/Language.h>
 #include <src/language/LanguageRepository.h>
 
 class TranslationQuery {

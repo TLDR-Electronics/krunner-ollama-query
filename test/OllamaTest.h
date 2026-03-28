@@ -16,19 +16,25 @@
  *  If not, see <http://www.gnu.org/licenses/>.                               *
  *****************************************************************************/
 
-#include "TranslateShellProcessTest.h"
+#ifndef RUNNERTRANSLATOR_OLLAMATEST_H
+#define RUNNERTRANSLATOR_OLLAMATEST_H
 
-void TranslateShellProcessTest::initTestCase() {
-    repository.initialize();
-}
+#include <QtTest/QtTest>
+#include <QtCore/QObject>
+#include <QNetworkAccessManager>
+#include <QNetworkRequest>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QUrl>
 
-void TranslateShellProcessTest::germanToEnglishTest() {
-    QString text = QStringLiteral("Haus");
-    const TranslationQuery *query = new TranslationQuery(&repository, SupportedLanguage::German, SupportedLanguage::English, text);
-    QString result = process.translate(query);
-    QCOMPARE(result, QStringLiteral("House"));
-}
+class OllamaTest : public QObject {
 
-QTEST_MAIN(TranslateShellProcessTest)
+Q_OBJECT;
 
-#include "TranslateShellProcessTest.moc"
+private Q_SLOTS:
+
+    void ollamaQueryTest();
+
+};
+
+#endif //RUNNERTRANSLATOR_OLLAMATEST_H

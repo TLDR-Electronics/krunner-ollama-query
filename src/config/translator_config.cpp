@@ -34,18 +34,17 @@
 
 K_PLUGIN_CLASS_WITH_JSON(TranslatorConfig, "kcm_krunner_translator.json")
 
-TranslatorConfigForm::TranslatorConfigForm(QWidget *parent) : QWidget(parent) {
+OllamaConfigForm::OllamaConfigForm(QWidget *parent) : QWidget(parent) {
     setupUi(this);
 }
 
 TranslatorConfig::TranslatorConfig(QObject *parent, const KPluginMetaData &metaData) :
         KCModule(parent, metaData) {
-    m_ui = new TranslatorConfigForm(widget());
+    m_ui = new OllamaConfigForm(widget());
     QGridLayout *layout = new QGridLayout(widget());
     layout->addWidget(m_ui, 0, 0);
 
     warningHandler();
-    languages.initialize();
 
     fetchOllamaModels();
 
@@ -93,14 +92,8 @@ void TranslatorConfig::load() {
     KSharedConfig::Ptr cfg = KSharedConfig::openConfig(QStringLiteral("krunnerrc"));
     KConfigGroup grp = cfg->group(QStringLiteral("Runners"));
     grp = KConfigGroup(&grp, QStringLiteral("krunner_translator"));
-
-    QString abbrPrimaryLanguage = grp.readEntry(CONFIG_PRIMARY, QStringLiteral("en"));
-    QString abbrSecondaryLanguage = grp.readEntry(CONFIG_SECONDARY, QStringLiteral("es"));
-    QString textPrimaryLanguage = languages.getCombinedName(abbrPrimaryLanguage);
-    QString textSecondaryLanguage = languages.getCombinedName(abbrSecondaryLanguage);
-    m_ui->primaryLanguage->setCurrentText(textPrimaryLanguage);
     
-    QString savedModel = grp.readEntry(CONFIG_OLLAMA_MODEL, QStringLiteral("gemma3:1b"));
+    QString savedModel = grp.readEntry(CONFIG_OLLAMA_MODEL, QStringLiteral("gemma3:270m"));
     int modelIndex = m_ui->primaryLanguage->findText(savedModel);
     if (modelIndex >= 0) {
         m_ui->primaryLanguage->setCurrentIndex(modelIndex);
@@ -115,8 +108,7 @@ void TranslatorConfig::save() {
     KSharedConfig::Ptr cfg = KSharedConfig::openConfig(QStringLiteral("krunnerrc"));
     KConfigGroup grp = cfg->group(QStringLiteral("Runners"));
     grp = KConfigGroup(&grp, QStringLiteral("krunner_translator"));
-
-    grp.writeEntry(CONFIG_PRIMARY, QStringLiteral("en"));
+    
     grp.writeEntry(CONFIG_OLLAMA_MODEL, m_ui->primaryLanguage->currentText());
 }
 

@@ -21,7 +21,6 @@
 
 #include <QProcess>
 #include <QString>
-#include "src/language/Language.h"
 #include "TranslationQuery.h"
 
 class TranslateShellProcess : public QProcess

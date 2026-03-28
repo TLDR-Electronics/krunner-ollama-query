@@ -17,7 +17,6 @@
  *****************************************************************************/
 
 #include "TranslateShellProcess.h"
-#include "src/language/Language.h"
 #include "TranslationQuery.h"
 #include <QString>
 #include <QDebug>

@@ -23,7 +23,6 @@ set(krunner_translator_SRCS
         src/TranslateShellProcess.cpp
         src/language/LanguageRepository.cpp
         src/language/Language.cpp
-        src/Parser.cpp
         src/TranslationQuery.cpp)
 
 set(kcm_krunner_translator_SRCS
@@ -64,7 +63,7 @@ set(test_dependencies
         src/language/LanguageRepository.cpp
         src/language/Language.cpp
         )
-add_executable(translator_test test/TranslateShellProcessTest.cpp ${test_dependencies})
-add_test(NAME translator_test COMMAND translator_test)
+add_executable(ollama_test test/OllamaTest.cpp ${test_dependencies})
+add_test(NAME ollama_test COMMAND ollama_test)
 
-target_link_libraries(translator_test PRIVATE Qt6::Test)
+target_link_libraries(ollama_test PRIVATE Qt6::Test Qt6::Network)

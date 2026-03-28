@@ -22,7 +22,6 @@
 #include <KRunner/AbstractRunner>
 #include <KRunner/Action>
 #include "src/language/LanguageRepository.h"
-#include "Parser.h"
 
 class Translator : public KRunner::AbstractRunner
 {
@@ -38,8 +37,6 @@ public:
 private:
     QList<KRunner::Action> actions;
     QString m_ollamaModel;
-    LanguageRepository languages;
-    Parser parser;
 };
 
 #endif

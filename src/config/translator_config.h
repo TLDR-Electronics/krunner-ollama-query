@@ -19,16 +19,16 @@
 #ifndef TRANSLATORCONFIG_H
 #define TRANSLATORCONFIG_H
 
-#include "ui_translator_config.h"
 #include "config_keys.h"
+#include "ui_translator_config.h"
 #include <KCModule>
 #include <src/language/LanguageRepository.h>
 
-class TranslatorConfigForm : public QWidget, public Ui::TranslatorConfigUi {
+class OllamaConfigForm : public QWidget, public Ui::TranslatorConfigUi {
 Q_OBJECT
 
 public:
-    explicit TranslatorConfigForm(QWidget *parent);
+    explicit OllamaConfigForm(QWidget *parent);
 };
 
 class TranslatorConfig : public KCModule {
@@ -47,8 +47,7 @@ public Q_SLOTS:
     void fetchOllamaModels();
 
 private:
-    TranslatorConfigForm *m_ui;
-    LanguageRepository languages;
+    OllamaConfigForm *m_ui;
 };
 
 #endif

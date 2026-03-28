@@ -16,37 +16,36 @@
  *  If not, see <http://www.gnu.org/licenses/>.                               *
  *****************************************************************************/
 
-#include "Translator.h"
 #include "config/config_keys.h"
-#include "Parser.h"
-#include <src/TranslateShellProcess.h>
-#include <KLocalizedString>
-#include <QGuiApplication>
-#include <QtNetwork/QNetworkReply>
-#include <QClipboard>
+#include "Translator.h"
 #include <KConfig>
 #include <KConfigGroup>
-#include <QNetworkAccessManager>
-#include <QNetworkRequest>
+#include <KLocalizedString>
+#include <QClipboard>
+#include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QNetworkAccessManager>
+#include <QNetworkRequest>
+#include <QtNetwork/QNetworkReply>
 #include <QUrl>
+#include <src/TranslateShellProcess.h>
 
 K_PLUGIN_CLASS_WITH_JSON(Translator, "plasma-runner-translator.json")
 
-Translator::Translator(QObject *parent, const KPluginMetaData &metaData)
-        : KRunner::AbstractRunner(parent, metaData) {
+Translator::Translator(QObject *parent, const KPluginMetaData &metaData): KRunner::AbstractRunner(parent, metaData) {
     KRunner::Action copy(QStringLiteral("copy"),
                          QStringLiteral("edit-copy"),
                          QStringLiteral("Copy to Clipboard"));
+
     KRunner::Action play(QStringLiteral("play"),
                          QStringLiteral("media-playback-start"),
                          QStringLiteral("Play audio"));
+
     actions = {copy, play};
+
     addSyntax(KRunner::RunnerSyntax(QString::fromLatin1("%1:q:").arg(i18n("?")),
                                      i18n("Ask ollama a question (e.g. 'what is the capital of France?')")));
-    languages.initialize();
-    parser.setRepository(&languages);
 }
 
 void Translator::match(KRunner::RunnerContext &context) {

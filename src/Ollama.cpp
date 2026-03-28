@@ -21,6 +21,8 @@
 #include "Ollama.h"
 #include <KConfig>
 #include <KConfigGroup>
+#include <KConfigWatcher>
+#include <KSharedConfig>
 #include <KLocalizedString>
 #include <QClipboard>
 #include <QGuiApplication>
@@ -42,6 +44,9 @@ Ollama::Ollama(QObject *parent, const KPluginMetaData &metaData): KRunner::Abstr
 
     addSyntax(KRunner::RunnerSyntax(QString::fromLatin1("%1:q:").arg(i18n("?")),
                                      i18n("Ask ollama a question (e.g. 'what is the capital of France?')")));
+
+    m_configWatcher = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("krunnerrc")));
+    connect(m_configWatcher.data(), &KConfigWatcher::configChanged, this, &Ollama::reloadConfiguration);
 }
 
 void Ollama::match(KRunner::RunnerContext &context) {
@@ -60,7 +65,8 @@ void Ollama::match(KRunner::RunnerContext &context) {
 
         QNetworkAccessManager *manager = new QNetworkAccessManager(this);
         QNetworkRequest request;
-        request.setUrl(QUrl(QStringLiteral("http://localhost:11434/api/generate")));
+        QString url = QStringLiteral("http://%1:%2/api/generate").arg(m_ollamaAddress, m_ollamaPort);
+        request.setUrl(QUrl(url));
         request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
 
         QEventLoop loop;
@@ -101,10 +107,14 @@ void Ollama::run(const KRunner::RunnerContext &context, const KRunner::QueryMatc
 }
 
 void Ollama::reloadConfiguration() {
+    qDebug() << "reloadConfiguration called";
     auto grp = config();
 
     m_ollamaModel = grp.readEntry(CONFIG_OLLAMA_MODEL, QStringLiteral("gemma3:1b"));
-
+    m_ollamaAddress = grp.readEntry(CONFIG_OLLAMA_ADDRESS, QStringLiteral("localhost"));
+    m_ollamaPort = grp.readEntry(CONFIG_OLLAMA_PORT, QStringLiteral("11434"));
+    
+    qDebug() << "Config loaded - Model:" << m_ollamaModel << "Address:" << m_ollamaAddress << "Port:" << m_ollamaPort;
 }
 
 Ollama::~Ollama() {

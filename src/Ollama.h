@@ -22,6 +22,7 @@
 
 #include <KRunner/AbstractRunner>
 #include <KRunner/Action>
+#include <KConfigWatcher>
 
 class Ollama : public KRunner::AbstractRunner
 {
@@ -37,6 +38,9 @@ public:
 private:
     QList<KRunner::Action> actions;
     QString m_ollamaModel;
+    QString m_ollamaAddress;
+    QString m_ollamaPort;
+    KConfigWatcher::Ptr m_configWatcher;
 };
 
 #endif

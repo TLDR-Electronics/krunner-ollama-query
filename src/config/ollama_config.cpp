@@ -48,12 +48,17 @@ OllamaConfig::OllamaConfig(QObject *parent, const KPluginMetaData &metaData) :
     fetchOllamaModels();
 
     connect(m_ui->ollamaModels, &QComboBox::currentTextChanged, this, [this]() { setNeedsSave(true); });
+    connect(m_ui->ollamaAddress, &QLineEdit::textChanged, this, [this]() { setNeedsSave(true); });
+    connect(m_ui->ollamaPort, &QLineEdit::textChanged, this, [this]() { setNeedsSave(true); });
 }
 
 void OllamaConfig::fetchOllamaModels() {
     QNetworkAccessManager *manager = new QNetworkAccessManager(this);
     QNetworkRequest request;
-    request.setUrl(QUrl(QStringLiteral("http://localhost:11434/api/tags")));
+    QString address = m_ui->ollamaAddress->text();
+    QString port = m_ui->ollamaPort->text();
+    QString url = QStringLiteral("http://%1:%2/api/tags").arg(address, port);
+    request.setUrl(QUrl(url));
     QNetworkReply *reply = manager->get(request);
 
     connect(reply, &QNetworkReply::finished, this, [this, reply, manager]() {
@@ -97,6 +102,12 @@ void OllamaConfig::load() {
     } else if (m_ui->ollamaModels->count() > 0) {
         m_ui->ollamaModels->setCurrentIndex(0);
     }
+
+    QString savedAddress = grp.readEntry(CONFIG_OLLAMA_ADDRESS, QStringLiteral("localhost"));
+    m_ui->ollamaAddress->setText(savedAddress);
+
+    QString savedPort = grp.readEntry(CONFIG_OLLAMA_PORT, QStringLiteral("11434"));
+    m_ui->ollamaPort->setText(savedPort);
 }
 
 void OllamaConfig::save() {
@@ -106,7 +117,17 @@ void OllamaConfig::save() {
     KConfigGroup grp = cfg->group(QStringLiteral("Runners"));
     grp = KConfigGroup(&grp, QStringLiteral("krunner_ollama"));
     
-    grp.writeEntry(CONFIG_OLLAMA_MODEL, m_ui->ollamaModels->currentText());
+    qDebug() << "Saving config - Model:" << m_ui->ollamaModels->currentText() 
+             << "Address:" << m_ui->ollamaAddress->text() 
+             << "Port:" << m_ui->ollamaPort->text();
+    
+    grp.writeEntry(CONFIG_OLLAMA_MODEL, m_ui->ollamaModels->currentText(), KConfigBase::Notify);
+    grp.writeEntry(CONFIG_OLLAMA_ADDRESS, m_ui->ollamaAddress->text(), KConfigBase::Notify);
+    grp.writeEntry(CONFIG_OLLAMA_PORT, m_ui->ollamaPort->text(), KConfigBase::Notify);
+    
+    qDebug() << "Config written, syncing...";
+    cfg->sync();
+    qDebug() << "Config synced";
 }
 
 void OllamaConfig::warningHandler() {

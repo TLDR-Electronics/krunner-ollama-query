@@ -94,6 +94,7 @@ void Ollama::match(KRunner::RunnerContext &context) {
 
         KRunner::QueryMatch match(this);
         match.setText(result);
+        match.setMultiLine(true);
         match.setRelevance(1.0);
         match.setActions(actions);
         context.addMatch(match);

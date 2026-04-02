@@ -44,6 +44,9 @@
      </item>
      <item>
       <widget class="QLineEdit" name="ollamaAddress">
+       <property name="toolTip">
+        <string>The IP address the ollama service is running on. Typically &quot;localhost&quot;, or &quot;127.0.0.1&quot;</string>
+       </property>
        <property name="text">
         <string>localhost</string>
        </property>
@@ -62,6 +65,9 @@
      </item>
      <item>
       <widget class="QLineEdit" name="ollamaPort">
+       <property name="toolTip">
+        <string>The port the ollama service is running on. Typically &quot;11434&quot;</string>
+       </property>
        <property name="text">
         <string>11434</string>
        </property>
@@ -79,7 +85,11 @@
       </widget>
      </item>
      <item>
-      <widget class="QLineEdit" name="ollamaSystem"/>
+      <widget class="QLineEdit" name="ollamaSystem">
+       <property name="toolTip">
+        <string>System prompt for the model to generate a response from. It is recommended to tell the model to &quot;keep responses brief&quot;</string>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>
@@ -87,6 +97,9 @@
     <layout class="QHBoxLayout" name="horizontalLayout_4">
      <item>
       <widget class="QCheckBox" name="ollamaRaw">
+       <property name="toolTip">
+        <string>When true, returns the raw response from the model without any prompt templating</string>
+       </property>
        <property name="text">
         <string>Raw</string>
        </property>
@@ -94,6 +107,9 @@
      </item>
      <item>
       <widget class="QCheckBox" name="ollamaThink">
+       <property name="toolTip">
+        <string>Enable or disable thinking. It is recommended to keep this disabled.</string>
+       </property>
        <property name="text">
         <string>Think</string>
        </property>

@@ -7,8 +7,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>512</width>
-    <height>893</height>
+    <width>518</width>
+    <height>319</height>
    </rect>
   </property>
   <layout class="QVBoxLayout">
@@ -64,6 +64,38 @@
       <widget class="QLineEdit" name="ollamaPort">
        <property name="text">
         <string>11434</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_5">
+     <item>
+      <widget class="QLabel" name="label_3">
+       <property name="text">
+        <string>System Message</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLineEdit" name="ollamaSystem"/>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_4">
+     <item>
+      <widget class="QCheckBox" name="ollamaRaw">
+       <property name="text">
+        <string>Raw</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QCheckBox" name="ollamaThink">
+       <property name="text">
+        <string>Think</string>
        </property>
       </widget>
      </item>

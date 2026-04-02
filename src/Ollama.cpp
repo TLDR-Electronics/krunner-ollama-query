@@ -35,6 +35,9 @@
 
 K_PLUGIN_CLASS_WITH_JSON(Ollama, "plasma-runner-ollama.json")
 
+/// @brief Constructor for the Ollama runner. Initializes the runner with the given parent and metadata.
+/// @param parent The parent object.
+/// @param metaData The plugin metadata.
 Ollama::Ollama(QObject *parent, const KPluginMetaData &metaData): KRunner::AbstractRunner(parent, metaData) {
     KRunner::Action copy(QStringLiteral("copy"),
                          QStringLiteral("edit-copy"),
@@ -49,20 +52,31 @@ Ollama::Ollama(QObject *parent, const KPluginMetaData &metaData): KRunner::Abstr
     connect(m_configWatcher.data(), &KConfigWatcher::configChanged, this, &Ollama::reloadConfiguration);
 }
 
+/// @brief Matches the user query against the Ollama runner syntax and generates a response using the Ollama API if the query ends with a question mark.
+/// @param context The runner context containing the user query and other information.
 void Ollama::match(KRunner::RunnerContext &context) {
     const QString term = context.query();
 
     if (term.endsWith(QStringLiteral("?"))) {
         QString queryText = term.mid(0, term.length() - 1).trimmed();
+
+        // Basic validation before making the API call
         if (queryText.isEmpty()) return;
         if (!context.isValid()) return;
+        if (m_ollamaModel.isEmpty()) return;
 
+        // Prepare the JSON payload for the API request
         QJsonObject json;
         json.insert(QStringLiteral("model"), m_ollamaModel);
         json.insert(QStringLiteral("prompt"), queryText);
         json.insert(QStringLiteral("stream"), false);
+        json.insert(QStringLiteral("system"), m_ollamaSystem);
+        json.insert(QStringLiteral("raw"), m_ollamaRaw);
+        json.insert(QStringLiteral("think"), m_ollamaThink);
+        
         QJsonDocument doc(json);
 
+        // Make the API request to Ollama
         QNetworkAccessManager *manager = new QNetworkAccessManager(this);
         QNetworkRequest request;
         QString url = QStringLiteral("http://%1:%2/api/generate").arg(m_ollamaAddress, m_ollamaPort);
@@ -92,6 +106,7 @@ void Ollama::match(KRunner::RunnerContext &context) {
             result = fullResponse;
         }
 
+        // Create a match with the result and add it to the context
         KRunner::QueryMatch match(this);
         match.setText(result);
         match.setMultiLine(true);
@@ -102,22 +117,31 @@ void Ollama::match(KRunner::RunnerContext &context) {
     }
 }
 
+/// @brief Executes the action associated with a query match, which in this case copies the response text to the clipboard.
+/// @param context The runner context containing the user query and other information.
+/// @param match The query match containing the response text.
 void Ollama::run(const KRunner::RunnerContext &context, const KRunner::QueryMatch &match) {
     Q_UNUSED(context);
     QGuiApplication::clipboard()->setText(match.text());
 }
 
+/// @brief Reloads the configuration from the config file.
 void Ollama::reloadConfiguration() {
     qDebug() << "reloadConfiguration called";
     auto grp = config();
 
-    m_ollamaModel = grp.readEntry(CONFIG_OLLAMA_MODEL, QStringLiteral("gemma3:1b"));
+    m_ollamaModel = grp.readEntry(CONFIG_OLLAMA_MODEL, QString());
     m_ollamaAddress = grp.readEntry(CONFIG_OLLAMA_ADDRESS, QStringLiteral("localhost"));
     m_ollamaPort = grp.readEntry(CONFIG_OLLAMA_PORT, QStringLiteral("11434"));
-    
-    qDebug() << "Config loaded - Model:" << m_ollamaModel << "Address:" << m_ollamaAddress << "Port:" << m_ollamaPort;
+    m_ollamaSystem = grp.readEntry(CONFIG_OLLAMA_SYSTEM, QString());
+    m_ollamaRaw = grp.readEntry(CONFIG_OLLAMA_RAW, false);
+    m_ollamaThink = grp.readEntry(CONFIG_OLLAMA_THINK, false);
+
+    qDebug() << "Config loaded - Model:" << m_ollamaModel << "Address:" << m_ollamaAddress << "Port:" << m_ollamaPort
+             << "System:" << m_ollamaSystem << "Raw:" << m_ollamaRaw << "Think:" << m_ollamaThink;
 }
 
+/// @brief Destructor for the Ollama class.
 Ollama::~Ollama() {
 }
 

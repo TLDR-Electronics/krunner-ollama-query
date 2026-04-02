@@ -4,5 +4,8 @@
 static const char CONFIG_OLLAMA_MODEL[] = "ollamaModel";
 static const char CONFIG_OLLAMA_ADDRESS[] = "ollamaAddress";
 static const char CONFIG_OLLAMA_PORT[] = "ollamaPort";
+static const char CONFIG_OLLAMA_SYSTEM[] = "ollamaSystem";
+static const char CONFIG_OLLAMA_RAW[] = "ollamaRaw";
+static const char CONFIG_OLLAMA_THINK[] = "ollamaThink";
 
 #endif

@@ -30,6 +30,7 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QUrl>
+#include <QCheckBox>
 
 K_PLUGIN_CLASS_WITH_JSON(OllamaConfig, "kcm_krunner_ollama.json")
 
@@ -50,6 +51,9 @@ OllamaConfig::OllamaConfig(QObject *parent, const KPluginMetaData &metaData) :
     connect(m_ui->ollamaModels, &QComboBox::currentTextChanged, this, [this]() { setNeedsSave(true); });
     connect(m_ui->ollamaAddress, &QLineEdit::textChanged, this, [this]() { setNeedsSave(true); });
     connect(m_ui->ollamaPort, &QLineEdit::textChanged, this, [this]() { setNeedsSave(true); });
+    connect(m_ui->ollamaSystem, &QLineEdit::textChanged, this, [this]() { setNeedsSave(true); });
+    connect(m_ui->ollamaRaw, &QCheckBox::checkStateChanged, this, [this]() { setNeedsSave(true); });
+    connect(m_ui->ollamaThink, &QCheckBox::checkStateChanged, this, [this]() { setNeedsSave(true); });
 }
 
 /// @brief Fetches the list of available Ollama models from the API and populates the model selection combo box.
@@ -147,6 +151,18 @@ void OllamaConfig::load() {
     // Load and set the port (string)
     QString savedPort = grp.readEntry(CONFIG_OLLAMA_PORT, QStringLiteral("11434"));
     m_ui->ollamaPort->setText(savedPort);
+
+    // Load and set the system message (string)
+    QString savedSystem = grp.readEntry(CONFIG_OLLAMA_SYSTEM, QString());
+    m_ui->ollamaSystem->setText(savedSystem);
+
+    // Load and set the raw checkbox (bool)
+    bool savedRaw = grp.readEntry(CONFIG_OLLAMA_RAW, false);
+    m_ui->ollamaRaw->setChecked(savedRaw);
+
+    // Load and set the think checkbox (bool)
+    bool savedThink = grp.readEntry(CONFIG_OLLAMA_THINK, false);
+    m_ui->ollamaThink->setChecked(savedThink);
 }
 
 /// @brief Saves the current configuration from the UI to the config file.
@@ -164,7 +180,10 @@ void OllamaConfig::save() {
     grp.writeEntry(CONFIG_OLLAMA_MODEL, m_ui->ollamaModels->currentText(), KConfigBase::Notify);
     grp.writeEntry(CONFIG_OLLAMA_ADDRESS, m_ui->ollamaAddress->text(), KConfigBase::Notify);
     grp.writeEntry(CONFIG_OLLAMA_PORT, m_ui->ollamaPort->text(), KConfigBase::Notify);
-    
+    grp.writeEntry(CONFIG_OLLAMA_SYSTEM, m_ui->ollamaSystem->text(), KConfigBase::Notify);
+    grp.writeEntry(CONFIG_OLLAMA_RAW, m_ui->ollamaRaw->isChecked(), KConfigBase::Notify);
+    grp.writeEntry(CONFIG_OLLAMA_THINK, m_ui->ollamaThink->isChecked(), KConfigBase::Notify);
+
     qDebug() << "Config written, syncing...";
     cfg->sync();
     qDebug() << "Config synced";

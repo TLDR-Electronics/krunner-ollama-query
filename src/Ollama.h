@@ -40,6 +40,9 @@ private:
     QString m_ollamaModel;
     QString m_ollamaAddress;
     QString m_ollamaPort;
+    QString m_ollamaSystem;
+    bool m_ollamaRaw;
+    bool m_ollamaThink;
     KConfigWatcher::Ptr m_configWatcher;
 };
 

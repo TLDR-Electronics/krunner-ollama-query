@@ -52,17 +52,35 @@ OllamaConfig::OllamaConfig(QObject *parent, const KPluginMetaData &metaData) :
     connect(m_ui->ollamaPort, &QLineEdit::textChanged, this, [this]() { setNeedsSave(true); });
 }
 
+/// @brief Fetches the list of available Ollama models from the API and populates the model selection combo box.
+/// @details This function makes an HTTP GET request to the Ollama API to retrieve the list of available models.
+///          It then parses the JSON response and populates the model selection combo box with the model names.
+///          - If the API is not available or no models are available, the combo box will be left empty.
+///          - If available, the function also restores the previously saved model selection
+///          - If the saved model is not available, the first model in the list will be selected.
 void OllamaConfig::fetchOllamaModels() {
+
+    // Store the saved model before fetching (empty if not set yet)
+    KSharedConfig::Ptr cfg = KSharedConfig::openConfig(QStringLiteral("krunnerrc"));
+    KConfigGroup grp = cfg->group(QStringLiteral("Runners"));
+    grp = KConfigGroup(&grp, QStringLiteral("krunner_ollama"));
+    QString savedModel = grp.readEntry(CONFIG_OLLAMA_MODEL, QString());
+
     QNetworkAccessManager *manager = new QNetworkAccessManager(this);
     QNetworkRequest request;
     QString address = m_ui->ollamaAddress->text();
     QString port = m_ui->ollamaPort->text();
     QString url = QStringLiteral("http://%1:%2/api/tags").arg(address, port);
     request.setUrl(QUrl(url));
+
     QNetworkReply *reply = manager->get(request);
 
-    connect(reply, &QNetworkReply::finished, this, [this, reply, manager]() {
+    // Connect the finished signal to a lambda function
+    connect(reply, &QNetworkReply::finished, this, [this, reply, manager, savedModel]() {
+
+        // Check for network errors
         if (reply->error() == QNetworkReply::NoError) {
+            // No errors, process the response
             QByteArray data = reply->readAll();
             QJsonDocument doc = QJsonDocument::fromJson(data);
             QJsonObject json = doc.object();
@@ -73,43 +91,65 @@ void OllamaConfig::fetchOllamaModels() {
                 modelNames.append(model.toObject().value(QStringLiteral("name")).toString());
             }
 
-            if (modelNames.isEmpty()) {
-                modelNames.append(QStringLiteral("gemma3:1b"));
-            }
-
             m_ui->ollamaModels->clear();
             m_ui->ollamaModels->addItems(modelNames);
+
         } else {
+            // Ollama API not available - leave empty
             m_ui->ollamaModels->clear();
-            m_ui->ollamaModels->addItem(QStringLiteral("gemma3:1b"));
         }
+
+        // Apply the saved model selection after populating the list
+        int modelIndex = m_ui->ollamaModels->findText(savedModel);
+        if (modelIndex >= 0) {
+            // Saved model is available, select it
+            m_ui->ollamaModels->setCurrentIndex(modelIndex);
+        } else if (m_ui->ollamaModels->count() > 0) {
+            // Saved model not available, select the first model if available
+            m_ui->ollamaModels->setCurrentIndex(0);
+        }
+
         reply->deleteLater();
         manager->deleteLater();
     });
 }
 
+/// @brief Loads the configuration from the config file and updates the UI.
 void OllamaConfig::load() {
     KCModule::load();
 
     KSharedConfig::Ptr cfg = KSharedConfig::openConfig(QStringLiteral("krunnerrc"));
     KConfigGroup grp = cfg->group(QStringLiteral("Runners"));
     grp = KConfigGroup(&grp, QStringLiteral("krunner_ollama"));
-    
-    QString savedModel = grp.readEntry(CONFIG_OLLAMA_MODEL, QStringLiteral("gemma3:270m"));
-    int modelIndex = m_ui->ollamaModels->findText(savedModel);
-    if (modelIndex >= 0) {
-        m_ui->ollamaModels->setCurrentIndex(modelIndex);
-    } else if (m_ui->ollamaModels->count() > 0) {
-        m_ui->ollamaModels->setCurrentIndex(0);
+
+    // Model selection is handled in fetchOllamaModels after the list is populated.
+    if (m_ui->ollamaModels->count() > 0) {
+        // If the list is already populated, set the saved model if available
+        if (grp.hasKey(CONFIG_OLLAMA_MODEL)) {
+
+            // Saved model exists, try to set it
+            QString savedModel = grp.readEntry(CONFIG_OLLAMA_MODEL);
+
+            int modelIndex = m_ui->ollamaModels->findText(savedModel);
+
+            if (modelIndex >= 0) {
+                // Saved model is available, select it
+                m_ui->ollamaModels->setCurrentIndex(modelIndex);
+            }
+        }
+        // else: no saved model, leave at index 0 (first available)
     }
 
+    // Load and set the address (string)
     QString savedAddress = grp.readEntry(CONFIG_OLLAMA_ADDRESS, QStringLiteral("localhost"));
     m_ui->ollamaAddress->setText(savedAddress);
 
+    // Load and set the port (string)
     QString savedPort = grp.readEntry(CONFIG_OLLAMA_PORT, QStringLiteral("11434"));
     m_ui->ollamaPort->setText(savedPort);
 }
 
+/// @brief Saves the current configuration from the UI to the config file.
 void OllamaConfig::save() {
     KCModule::save();
 

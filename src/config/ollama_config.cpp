@@ -54,6 +54,7 @@ OllamaConfig::OllamaConfig(QObject *parent, const KPluginMetaData &metaData) :
     connect(m_ui->ollamaSystem, &QLineEdit::textChanged, this, [this]() { setNeedsSave(true); });
     connect(m_ui->ollamaRaw, &QCheckBox::checkStateChanged, this, [this]() { setNeedsSave(true); });
     connect(m_ui->ollamaThink, &QCheckBox::checkStateChanged, this, [this]() { setNeedsSave(true); });
+    connect(m_ui->ollamaConnect, &QPushButton::clicked, this, &OllamaConfig::testConnection);
 }
 
 /// @brief Fetches the list of available Ollama models from the API and populates the model selection combo box.
@@ -191,6 +192,69 @@ void OllamaConfig::save() {
 
 void OllamaConfig::warningHandler() {
 
+}
+
+/// @brief Tests the connection to Ollama and updates the connection status label.
+/// @details This function is called when the "Connect/Refresh" button is clicked.
+///          It attempts to connect to the Ollama API at the configured address and port.
+///          The connection status label is updated to reflect the result:
+///          - Red text if no Ollama service is found at the address/port
+///          - Orange text if Ollama is connected but no models are available
+///          - Green text if Ollama is connected and models are available
+void OllamaConfig::testConnection() {
+    m_ui->connectionStatus->setText(QStringLiteral("Connecting..."));
+    m_ui->connectionStatus->setStyleSheet(QString());
+
+    QNetworkAccessManager *manager = new QNetworkAccessManager(this);
+    QNetworkRequest request;
+    QString address = m_ui->ollamaAddress->text();
+    QString port = m_ui->ollamaPort->text();
+    QString url = QStringLiteral("http://%1:%2/api/tags").arg(address, port);
+    request.setUrl(QUrl(url));
+
+    QNetworkReply *reply = manager->get(request);
+
+    connect(reply, &QNetworkReply::finished, this, [this, reply, manager]() {
+        if (reply->error() == QNetworkReply::NoError) {
+            QByteArray data = reply->readAll();
+            QJsonDocument doc = QJsonDocument::fromJson(data);
+            QJsonObject json = doc.object();
+            QJsonArray models = json.value(QStringLiteral("models")).toArray();
+
+            if (models.isEmpty()) {
+                m_ui->connectionStatus->setText(QStringLiteral("Connected to Ollama, but no models found. Please pull a model using 'ollama pull <model>'"));
+                m_ui->connectionStatus->setStyleSheet(QStringLiteral("color: orange;"));
+            } else {
+                int modelCount = models.size();
+                m_ui->connectionStatus->setText(QStringLiteral("Connected to Ollama. Found %1 model(s).").arg(modelCount));
+                m_ui->connectionStatus->setStyleSheet(QStringLiteral("color: green;"));
+                
+                // Refresh the models dropdown
+                QStringList modelNames;
+                for (const QJsonValue &model : models) {
+                    modelNames.append(model.toObject().value(QStringLiteral("name")).toString());
+                }
+                
+                QString currentModel = m_ui->ollamaModels->currentText();
+                m_ui->ollamaModels->clear();
+                m_ui->ollamaModels->addItems(modelNames);
+                
+                int modelIndex = m_ui->ollamaModels->findText(currentModel);
+                if (modelIndex >= 0) {
+                    m_ui->ollamaModels->setCurrentIndex(modelIndex);
+                } else if (m_ui->ollamaModels->count() > 0) {
+                    m_ui->ollamaModels->setCurrentIndex(0);
+                }
+            }
+        } else {
+            m_ui->connectionStatus->setText(QStringLiteral("Could not connect to Ollama at %1:%2. Please check the address and port.").arg(m_ui->ollamaAddress->text(), m_ui->ollamaPort->text()));
+            m_ui->connectionStatus->setStyleSheet(QStringLiteral("color: red;"));
+            m_ui->ollamaModels->clear();
+        }
+
+        reply->deleteLater();
+        manager->deleteLater();
+    });
 }
 
 #include "ollama_config.moc"

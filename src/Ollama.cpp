@@ -108,7 +108,11 @@ void Ollama::match(KRunner::RunnerContext &context) {
 
         // Create a match with the result and add it to the context
         KRunner::QueryMatch match(this);
-        match.setText(result);
+        if (result.isEmpty()) {
+            match.setText(i18n("Error connecting to Ollama, check the address and model are correct"));
+        } else {
+            match.setText(result);
+        }
         match.setMultiLine(true);
         match.setRelevance(1.0);
         match.setActions(actions);

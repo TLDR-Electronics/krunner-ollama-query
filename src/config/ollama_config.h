@@ -45,6 +45,7 @@ public Q_SLOTS:
 
     void warningHandler();
     void fetchOllamaModels();
+    void testConnection();
 
 private:
     OllamaConfigForm *m_ui;

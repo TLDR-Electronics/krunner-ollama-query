@@ -31,6 +31,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkRequest>
 #include <QtNetwork/QNetworkReply>
+#include <QTimer>
 #include <QUrl>
 
 K_PLUGIN_CLASS_WITH_JSON(Ollama, "plasma-runner-ollama.json")
@@ -39,12 +40,14 @@ K_PLUGIN_CLASS_WITH_JSON(Ollama, "plasma-runner-ollama.json")
 /// @param parent The parent object.
 /// @param metaData The plugin metadata.
 Ollama::Ollama(QObject *parent, const KPluginMetaData &metaData): KRunner::AbstractRunner(parent, metaData) {
+
     KRunner::Action copy(QStringLiteral("copy"),
                          QStringLiteral("edit-copy"),
                          QStringLiteral("Copy to Clipboard"));
 
-    actions = {copy};
+    m_actions = {copy};
 
+    // Add a syntax that matches any query ending with a question mark, allowing users to ask questions to Ollama.
     addSyntax(KRunner::RunnerSyntax(QString::fromLatin1("%1:q:").arg(i18n("?")),
                                      i18n("Ask ollama a question (e.g. 'what is the capital of France?')")));
 
@@ -73,49 +76,69 @@ void Ollama::match(KRunner::RunnerContext &context) {
         json.insert(QStringLiteral("system"), m_ollamaSystem);
         json.insert(QStringLiteral("raw"), m_ollamaRaw);
         json.insert(QStringLiteral("think"), m_ollamaThink);
-        
+
         QJsonDocument doc(json);
 
         // Make the API request to Ollama
-        QNetworkAccessManager *manager = new QNetworkAccessManager(this);
+        QNetworkAccessManager manager;
         QNetworkRequest request;
         QString url = QStringLiteral("http://%1:%2/api/generate").arg(m_ollamaAddress, m_ollamaPort);
         request.setUrl(QUrl(url));
         request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
 
+        QNetworkReply *reply = manager.post(request, doc.toJson(QJsonDocument::Compact));
+
+        // Use a local event loop to wait for the response with a 60-second timeout
         QEventLoop loop;
-        QNetworkReply *reply = manager->post(request, doc.toJson(QJsonDocument::Compact));
-        QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+        connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+
+        // Set up a 60-second timeout
+        QTimer timeoutTimer;
+        timeoutTimer.setSingleShot(true);
+        timeoutTimer.setInterval(60000);
+        connect(&timeoutTimer, &QTimer::timeout, &loop, &QEventLoop::quit);
+        timeoutTimer.start();
+
+        // Execute the event loop
         loop.exec();
 
-        QString response = QString::fromUtf8(reply->readAll());
-        reply->deleteLater();
-        manager->deleteLater();
+        // Check if we timed out
+        bool timedOut = !timeoutTimer.isActive();
+        timeoutTimer.stop();
 
         QString result;
-        QJsonObject responseJson = QJsonDocument::fromJson(response.toUtf8()).object();
-        result = responseJson.value(QStringLiteral("response")).toString();
+        if (!timedOut && reply->error() == QNetworkReply::NoError) {
+            QString response = QString::fromUtf8(reply->readAll());
 
-        if (result.isEmpty()) {
-            QString fullResponse;
-            QStringList lines = response.split(QStringLiteral("\n"), Qt::SkipEmptyParts);
-            for (const QString &line : lines) {
-                QJsonObject lineJson = QJsonDocument::fromJson(line.toUtf8()).object();
-                fullResponse += lineJson.value(QStringLiteral("response")).toString();
+            QJsonObject responseJson = QJsonDocument::fromJson(response.toUtf8()).object();
+            result = responseJson.value(QStringLiteral("response")).toString();
+
+            // Handle streaming responses (concatenate multiple JSON objects)
+            if (result.isEmpty()) {
+                QString fullResponse;
+                QStringList lines = response.split(QStringLiteral("\n"), Qt::SkipEmptyParts);
+                for (const QString &line : lines) {
+                    QJsonObject lineJson = QJsonDocument::fromJson(line.toUtf8()).object();
+                    fullResponse += lineJson.value(QStringLiteral("response")).toString();
+                }
+                result = fullResponse;
             }
-            result = fullResponse;
         }
+
+        reply->deleteLater();
 
         // Create a match with the result and add it to the context
         KRunner::QueryMatch match(this);
-        if (result.isEmpty()) {
+        if (timedOut) {
+            match.setText(i18n("Request timed out after 60 seconds"));
+        } else if (result.isEmpty()) {
             match.setText(i18n("Error connecting to Ollama, check the address and model are correct"));
         } else {
             match.setText(result);
         }
         match.setMultiLine(true);
         match.setRelevance(1.0);
-        match.setActions(actions);
+        match.setActions(m_actions);
         context.addMatch(match);
         return;
     }

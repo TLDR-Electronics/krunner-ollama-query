@@ -19,6 +19,7 @@
 
 #include "OllamaTest.h"
 
+/// @brief Test case for querying the Ollama API to ensure it returns expected results.
 void OllamaTest::ollamaQueryTest() {
     QNetworkAccessManager manager;
     QNetworkRequest request;

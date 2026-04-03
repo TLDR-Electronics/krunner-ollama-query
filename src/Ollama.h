@@ -36,7 +36,7 @@ public:
     void reloadConfiguration() override;
 
 private:
-    QList<KRunner::Action> actions;
+    QList<KRunner::Action> m_actions;
     QString m_ollamaModel;
     QString m_ollamaAddress;
     QString m_ollamaPort;

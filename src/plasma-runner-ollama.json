@@ -10,7 +10,7 @@
             }
         ],
         "License": "GPL",
-        "Version": "0.0.1",
+        "Version": "1.0.0",
         "EnabledByDefault": true
     },
     "X-Plasma-AdvertiseSingleRunnerQueryMode": true,

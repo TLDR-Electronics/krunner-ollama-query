@@ -1,5 +1,7 @@
-*.kdev4 
+*.kdev4
+*.bak
 build/
 .idea/
+testing/
 cmake-build*/
 compile_commands.json

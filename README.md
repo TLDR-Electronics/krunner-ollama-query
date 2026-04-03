@@ -50,3 +50,7 @@ cmake extra-cmake-modules cmake(Qt6Core) cmake(Qt6Gui) cmake(Qt6Widgets) cmake(Q
 ## Configuration
 The configuration can be found in the system settings under the Plasma Search plugin settings.
 Here you can choose from the list of installed models, and what address / port to point to.
+
+## Acknowledgements
+
+Thanks to the devs at [krunner-translator](https://github.com/naraesk/krunner-translator) for providing a good starting point for this plugin.

@@ -7,5 +7,6 @@ static const char CONFIG_OLLAMA_PORT[] = "ollamaPort";
 static const char CONFIG_OLLAMA_SYSTEM[] = "ollamaSystem";
 static const char CONFIG_OLLAMA_RAW[] = "ollamaRaw";
 static const char CONFIG_OLLAMA_THINK[] = "ollamaThink";
+static const char CONFIG_OLLAMA_TIMEOUT[] = "ollamaTimeout";
 
 #endif

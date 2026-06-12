@@ -43,6 +43,7 @@ private:
     QString m_ollamaSystem;
     bool m_ollamaRaw;
     bool m_ollamaThink;
+    int m_ollamaTimeout;
     KConfigWatcher::Ptr m_configWatcher;
 };
 

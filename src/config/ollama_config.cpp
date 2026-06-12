@@ -54,6 +54,7 @@ OllamaConfig::OllamaConfig(QObject *parent, const KPluginMetaData &metaData) :
     connect(m_ui->ollamaSystem, &QLineEdit::textChanged, this, [this]() { setNeedsSave(true); });
     connect(m_ui->ollamaRaw, &QCheckBox::checkStateChanged, this, [this]() { setNeedsSave(true); });
     connect(m_ui->ollamaThink, &QCheckBox::checkStateChanged, this, [this]() { setNeedsSave(true); });
+    connect(m_ui->ollamaTimeout, &QSpinBox::valueChanged, this, [this]() { setNeedsSave(true); });
     connect(m_ui->ollamaConnect, &QPushButton::clicked, this, &OllamaConfig::testConnection);
 }
 
@@ -164,6 +165,10 @@ void OllamaConfig::load() {
     // Load and set the think checkbox (bool)
     bool savedThink = grp.readEntry(CONFIG_OLLAMA_THINK, false);
     m_ui->ollamaThink->setChecked(savedThink);
+
+    // Load and set the timeout (int, seconds)
+    int savedTimeout = grp.readEntry(CONFIG_OLLAMA_TIMEOUT, 60);
+    m_ui->ollamaTimeout->setValue(savedTimeout);
 }
 
 /// @brief Saves the current configuration from the UI to the config file.
@@ -184,6 +189,7 @@ void OllamaConfig::save() {
     grp.writeEntry(CONFIG_OLLAMA_SYSTEM, m_ui->ollamaSystem->text(), KConfigBase::Notify);
     grp.writeEntry(CONFIG_OLLAMA_RAW, m_ui->ollamaRaw->isChecked(), KConfigBase::Notify);
     grp.writeEntry(CONFIG_OLLAMA_THINK, m_ui->ollamaThink->isChecked(), KConfigBase::Notify);
+    grp.writeEntry(CONFIG_OLLAMA_TIMEOUT, m_ui->ollamaTimeout->value(), KConfigBase::Notify);
 
     qDebug() << "Config written, syncing...";
     cfg->sync();

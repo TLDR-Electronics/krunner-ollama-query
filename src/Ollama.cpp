@@ -88,14 +88,13 @@ void Ollama::match(KRunner::RunnerContext &context) {
 
         QNetworkReply *reply = manager.post(request, doc.toJson(QJsonDocument::Compact));
 
-        // Use a local event loop to wait for the response with a 60-second timeout
+        // Use a local event loop to wait for the response with a configurable timeout
         QEventLoop loop;
         connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
 
-        // Set up a 60-second timeout
         QTimer timeoutTimer;
         timeoutTimer.setSingleShot(true);
-        timeoutTimer.setInterval(60000);
+        timeoutTimer.setInterval(m_ollamaTimeout * 1000);
         connect(&timeoutTimer, &QTimer::timeout, &loop, &QEventLoop::quit);
         timeoutTimer.start();
 
@@ -130,7 +129,7 @@ void Ollama::match(KRunner::RunnerContext &context) {
         // Create a match with the result and add it to the context
         KRunner::QueryMatch match(this);
         if (timedOut) {
-            match.setText(i18n("Request timed out after 60 seconds"));
+            match.setText(i18n("Request timed out after %1 seconds").arg(m_ollamaTimeout));
         } else if (result.isEmpty()) {
             match.setText(i18n("Error connecting to Ollama, check the address and model are correct"));
         } else {
@@ -163,9 +162,10 @@ void Ollama::reloadConfiguration() {
     m_ollamaSystem = grp.readEntry(CONFIG_OLLAMA_SYSTEM, QString());
     m_ollamaRaw = grp.readEntry(CONFIG_OLLAMA_RAW, false);
     m_ollamaThink = grp.readEntry(CONFIG_OLLAMA_THINK, false);
+    m_ollamaTimeout = grp.readEntry(CONFIG_OLLAMA_TIMEOUT, 60);
 
     qDebug() << "Config loaded - Model:" << m_ollamaModel << "Address:" << m_ollamaAddress << "Port:" << m_ollamaPort
-             << "System:" << m_ollamaSystem << "Raw:" << m_ollamaRaw << "Think:" << m_ollamaThink;
+             << "System:" << m_ollamaSystem << "Raw:" << m_ollamaRaw << "Think:" << m_ollamaThink << "Timeout:" << m_ollamaTimeout;
 }
 
 /// @brief Destructor for the Ollama class.

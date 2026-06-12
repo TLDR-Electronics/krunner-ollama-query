@@ -32,7 +32,14 @@ libkf6configwidgets-dev
 libkf6kcmutils-dev
 "
 
-if command -v dnf >/dev/null 2>/dev/null; then
+if command -v rpm-ostree >/dev/null 2>/dev/null; then
+	sudo rpm-ostree install -y $shared_deps $fedora_opensuse_deps
+	if rpm-ostree status | grep -q 'PendingDeployment'; then
+		echo 'A reboot is required to apply the new packages.'
+		echo 'After rebooting, run this script again to build and install the plugin.'
+		exit 0
+	fi
+elif command -v dnf >/dev/null 2>/dev/null; then
 	sudo dnf install -y $shared_deps $fedora_opensuse_deps
 elif command -v zypper >/dev/null 2>/dev/null; then
 	sudo zypper install -y $shared_deps $fedora_opensuse_deps
